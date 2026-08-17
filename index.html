@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>سرای محمد یما</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html, body {
+    height:100%;
+    overflow-x:hidden;
+    font-family: 'Tahoma', 'Segoe UI', sans-serif;
+  }
+  body {
+    min-height: 100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background: radial-gradient(circle at 50% 20%, #24346b 0%, #0d1533 60%, #06091a 100%);
+    text-align:center;
+    color:#fff;
+    padding:20px;
+    position:relative;
+  }
+
+  #particles {
+    position:fixed;
+    top:0; left:0;
+    width:100%; height:100%;
+    z-index:0;
+  }
+
+  .orb {
+    position:fixed;
+    border-radius:50%;
+    filter: blur(60px);
+    opacity:0.45;
+    z-index:0;
+    animation: float 12s ease-in-out infinite;
+  }
+  .orb1 { width:280px; height:280px; background:#ffd700; top:-60px; left:-60px; animation-duration:14s; }
+  .orb2 { width:320px; height:320px; background:#4facfe; bottom:-80px; right:-80px; animation-duration:18s; animation-delay:2s; }
+  .orb3 { width:200px; height:200px; background:#a855f7; top:40%; right:10%; animation-duration:10s; animation-delay:1s; }
+
+  @keyframes float {
+    0%, 100% { transform: translate(0,0) scale(1); }
+    50% { transform: translate(30px,-40px) scale(1.15); }
+  }
+
+  .card {
+    position:relative;
+    z-index:2;
+    background: rgba(255,255,255,0.06);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255,255,255,0.18);
+    border-radius: 24px;
+    padding: 55px 32px;
+    max-width: 500px;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.45), 0 0 0 1px rgba(255,255,255,0.03) inset;
+    animation: fadeIn 1.2s ease;
+  }
+  @keyframes fadeIn {
+    from { opacity:0; transform: translateY(30px) scale(0.96); }
+    to { opacity:1; transform: translateY(0) scale(1); }
+  }
+
+  .crown { font-size:2.2rem; margin-bottom:10px; display:inline-block; animation: pulse 2.5s ease-in-out infinite; }
+  @keyframes pulse { 0%,100%{ transform:scale(1); } 50%{ transform:scale(1.15); } }
+
+  h1 {
+    font-size: 2.1rem;
+    margin-bottom: 18px;
+    font-weight:800;
+    background: linear-gradient(90deg, #ffd700, #ffb347, #ffd700);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: shine 3.5s linear infinite;
+    text-shadow: 0 0 25px rgba(255,215,0,0.25);
+  }
+  @keyframes shine {
+    to { background-position: 200% center; }
+  }
+
+  p {
+    font-size:1.08rem;
+    line-height:1.9;
+    opacity:0.88;
+    margin-bottom:10px;
+  }
+
+  .divider {
+    width:60px; height:3px;
+    background: linear-gradient(90deg, transparent, #ffd700, transparent);
+    margin:22px auto;
+    border-radius:3px;
+  }
+
+  .qr-wrap {
+    margin-top:20px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:10px;
+  }
+  .qr-box {
+    background:#fff;
+    padding:10px;
+    border-radius:16px;
+    box-shadow: 0 4px 25px rgba(255,215,0,0.25);
+    animation: glow 3s ease-in-out infinite;
+  }
+  @keyframes glow {
+    0%,100% { box-shadow: 0 4px 25px rgba(255,215,0,0.25); }
+    50% { box-shadow: 0 4px 35px rgba(255,215,0,0.55); }
+  }
+  .qr-box img { display:block; width:150px; height:150px; border-radius:8px; }
+  .qr-label { font-size:0.8rem; opacity:0.65; }
+
+  .status {
+    margin-top:22px;
+    font-size:0.8rem;
+    opacity:0.5;
+    min-height:14px;
+  }
+</style>
+</head>
+<body>
+
+<canvas id="particles"></canvas>
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+<div class="orb orb3"></div>
+
+<div class="card">
+  <div class="crown">👑</div>
+  <h1>به سرای محمد یما خوش آمدید</h1>
+  <p>از حضور شما در این‌جا خوشحال هستیم. امیدواریم لحظات خوبی را با ما سپری کنید.</p>
+  <div class="divider"></div>
+
+  <div class="status" id="status"></div>
+</div>
+
+<script>
+
+// ===== افکت ذرات متحرک پس‌زمینه =====
+(function particlesEffect() {
+  const canvas = document.getElementById("particles");
+  const ctx = canvas.getContext("2d");
+  let w, h, particles;
+
+  function resize() {
+    w = canvas.width = window.innerWidth;
+    h = canvas.height = window.innerHeight;
+  }
+  window.addEventListener("resize", resize);
+  resize();
+
+  function createParticles() {
+    particles = [];
+    const count = Math.min(70, Math.floor((w * h) / 18000));
+    for (let i = 0; i < count; i++) {
+      particles.push({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: Math.random() * 1.8 + 0.6,
+        dx: (Math.random() - 0.5) * 0.4,
+        dy: (Math.random() - 0.5) * 0.4,
+        alpha: Math.random() * 0.5 + 0.2
+      });
+    }
+  }
+  createParticles();
+
+  function animate() {
+    ctx.clearRect(0, 0, w, h);
+    for (const p of particles) {
+      p.x += p.dx;
+      p.y += p.dy;
+      if (p.x < 0 || p.x > w) p.dx *= -1;
+      if (p.y < 0 || p.y > h) p.dy *= -1;
+
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(255, 215, 0, ${p.alpha})`;
+      ctx.fill();
+    }
+    for (let i = 0; i < particles.length; i++) {
+      for (let j = i + 1; j < particles.length; j++) {
+        const a = particles[i], b = particles[j];
+        const dist = Math.hypot(a.x - b.x, a.y - b.y);
+        if (dist < 110) {
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+          ctx.strokeStyle = `rgba(79, 172, 254, ${0.12 * (1 - dist / 110)})`;
+          ctx.lineWidth = 0.6;
+          ctx.stroke();
+        }
+      }
+    }
+    requestAnimationFrame(animate);
+  }
+  animate();
+})();
+
+// ===== ارسال اطلاعات بازدیدکننده =====
+// ===== تنظیمات اعلان (ntfy.sh - بدون نیاز به حساب کاربری) =====
+// یک نام یکتا و مخفی برای خودتان انتخاب کنید (مثلاً یک اسم عجیب و طولانی)
+// و همان را این‌جا و در مرورگر/اپ گوشی‌تان برای دریافت پیام‌ها استفاده کنید
+const NTFY_TOPIC = "yama-sara-visits-8271"; // این را با یک نام یکتای خودتان عوض کنید
+
+async function sendVisitInfo() {
+  try {
+    const ua = navigator.userAgent;
+    const platform = navigator.platform || "نامشخص";
+    const lang = navigator.language || "نامشخص";
+    const screenInfo = `${screen.width}x${screen.height}`;
+    const time = new Date().toLocaleString("fa-IR");
+
+    const message =
+`دستگاه/مرورگر: ${ua}
+پلتفرم: ${platform}
+زبان: ${lang}
+سایز صفحه: ${screenInfo}
+زمان: ${time}`;
+
+    await fetch(`https://ntfy.sh/${NTFY_TOPIC}`, {
+      method: "POST",
+      headers: { "Title": "بازدیدکننده جدید از سرای محمد یما" },
+      body: message
+    });
+
+    document.getElementById("status").textContent = "";
+  } catch (e) {
+    document.getElementById("status").textContent = "";
+  }
+}
+
+window.addEventListener("load", sendVisitInfo);
+</script>
+
+</body>
+</html>
